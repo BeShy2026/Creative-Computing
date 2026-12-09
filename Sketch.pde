@@ -1,29 +1,33 @@
-int CenterX;
-int CenterY;
-PImage Nucleus;
-color Red = color(255,0,32);
-color Blue = color(30,135,180);
-float InnerCircle = 400;
-float OuterCircle = 1000;
-float ElectronSize = 60;
+// Declaring my global variables to use throughout the code
 
-int RedElectron = 2;
-int BlueElectron = 8;
-int PerPage = 10;
+int CenterX; // Stores X coordinates for the screens centre as an integer
+int CenterY; // Stores Y coordinate for the screen as an integer
+PImage Nucleus; // Allows me to save an Image for visualisation
+color Red = color(255,0,32); // Saves the color for the inner ring of electrons keeping it consistent
+color Blue = color(30,135,180); // Saves the colour for the outer ring of electrons
+float InnerCircle = 400; // Saves the diameter for the inner cirlce ring allowing for decimals
+float OuterCircle = 1000; // Same as Inner but for outer circle
+float ElectronSize = 60; // Diameter for the electrons
 
-String[] Data;
-ArrayList<String> Dates = new ArrayList<String>();
-ArrayList<String> Values = new ArrayList<String>();
+int RedElectron = 2; // Number of electrons on inner ring for use in loops
+int BlueElectron = 8; // number of electrons on outer ring for use in loops
+int PerPage = 10; // Sets a max for each page
 
-int Page = 0;
-int PageCount = 1;
+String[] Data; // Creates a String Array
+ArrayList<String> Dates = new ArrayList<String>(); // List of dates from 1st column of data
+ArrayList<String> Values = new ArrayList<String>(); // List of values from 2nd coloumn of data
 
-// Popup state
+int Page = 0; // Page starts at 0
+int PageCount = 1; //Total number of pages that can change as more entries added
+
+// Sets the popup state
 boolean PopupOpen = false;
 int SelectedEntry = -1;
 color SelectedColor;
 
-float ArrowSize = 70;
+float ArrowSize = 70; // Diameter for the next buttons
+
+// Setup which runs once at the start 
 
 void setup() {
   fullScreen();
@@ -32,9 +36,11 @@ void setup() {
   imageMode(CENTER);
   textAlign(CENTER, CENTER);
 
-  Nucleus = loadImage("Nucleus.png");
+// Sets full screen, calculates centre and changes where images start from and text positions
 
-  Data = loadStrings("Data.csv");
+  Nucleus = loadImage("Nucleus.png"); // Loads my picture from the folder
+
+  Data = loadStrings("Data.csv"); // Reads lines of the csv
   for (int i = 1; i < Data.length; i++) {
     String line = trim(Data[i]);
     if (line.length() == 0) continue;
@@ -46,29 +52,31 @@ void setup() {
   PageCount = max(1, ceil(Dates.size() / (float) PerPage));
 }
 
+// Code tha truns every frame
+
 void draw()
 {
-  background(0);
-  image(Nucleus, CenterX, CenterY);
+  background(0); // Makes the background black
+  image(Nucleus, CenterX, CenterY); // Nucleus is set in the centre
 
-  strokeWeight(20);
+  strokeWeight(20); 
   stroke(255);
-  noFill();
-  circle(CenterX, CenterY, InnerCircle);
-  circle(CenterX, CenterY, OuterCircle);
+  noFill(); // Cosmetic changes to the rings
+  circle(CenterX, CenterY, InnerCircle); // Generates The inner circle
+  circle(CenterX, CenterY, OuterCircle); // Generates the outer Circle
 
-  for (int i = 0; i < RedElectron; i++) {
+  for (int i = 0; i < RedElectron; i++) { // Loops for the 2 Inner circles
     float x = electronX(i, RedElectron, InnerCircle);
     float y = electronY(i, RedElectron, InnerCircle);
-    drawElectron(x, y, Red, i);
+    drawElectron(x, y, Red, i); // Draws it in red 
   }
-  for (int i = 0; i < BlueElectron; i++) {
+  for (int i = 0; i < BlueElectron; i++) { // Loops 8 times for the outer circles
     float x = electronX(i, BlueElectron, OuterCircle);
     float y = electronY(i, BlueElectron, OuterCircle);
-    drawElectron(x, y, Blue, RedElectron + i);
+    drawElectron(x, y, Blue, RedElectron + i); // Draws it in blue 
   }
 
-  drawArrows();
+  drawArrows(); // calls the routine for drawing arrows
 
 
   fill(255);
@@ -77,27 +85,29 @@ void draw()
   text("Page " + (Page + 1) + " / " + PageCount, 30, height - 30);
   textAlign(CENTER, CENTER);
 
-  if (PopupOpen) drawPopup();
+// Text for pages
+
+  if (PopupOpen) drawPopup(); // If electron is clicked draws popup
 }
 
-int entryForSlot(int slot) {
+int entryForSlot(int slot) { // converts an electron slot into a data entry index
   int idx = Page * PerPage + slot;
   return (idx < Dates.size()) ? idx : -1;
 }
 
-void drawElectron(float x, float y, color c, int slot) {
-  fill(c);
+void drawElectron(float x, float y, color c, int slot) { 
+  fill(c); // Fills w the electron color
   stroke(255);
   strokeWeight(3);
   circle(x, y, ElectronSize);
 
-  int entry = entryForSlot(slot);
+  int entry = entryForSlot(slot); // Finds what data entry belongs to the slot
   fill(255);
   textSize(16);
   if (entry >= 0) {
     String[] d = split(Dates.get(entry), "/");
-    text(d.length >= 2 ? d[0] + "/" + d[1] : Dates.get(entry), x, y);
-  } else {
+    text(d.length >= 2 ? d[0] + "/" + d[1] : Dates.get(entry), x, y); // For displaying day/month
+  } else { // If slot empty then it shows - 
     text("-", x, y);
   }
 }
@@ -171,7 +181,7 @@ float electronY(int i, int count, float diameter){
   return CenterY + sin(angle) * diameter / 2;
 }
 
-void mousePressed(){
+void mousePressed(){ // Checks for when mouse is clicked
   if (PopupOpen) {
     PopupOpen = false;
     return;
@@ -205,7 +215,7 @@ void mousePressed(){
   }
 }
 
-void keyPressed() {
+void keyPressed() { // checks for when keys are pressed
   if (key == ESC) {
     key = 0;
     if (PopupOpen) PopupOpen = false;
@@ -216,9 +226,9 @@ void keyPressed() {
   }
 }
 
-void electronPressed(color c, int index){
+void electronPressed(color c, int index){ // Function for when electron is pressed which passes information on which electorn
   int slot = (c == Red) ? index : RedElectron + index;
   SelectedEntry = entryForSlot(slot); 
   SelectedColor = c;
-  PopupOpen = true;
+  PopupOpen = true; // Displays selected electron
 }
